@@ -1,13 +1,570 @@
-<!doctype html>
-<html lang="en">
-  <head>
-    <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>My Google AI Studio App</title>
-  </head>
-  <body>
-    <div id="root"></div>
-    <script type="module" src="/src/main.tsx"></script>
-  </body>
-</html>
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0">
+    <meta name="description" content="Gerador de QR Code futurista com download, logo central e design cyberpunk.">
+    <title>NEXUS QR | Gerador Futurista</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <!-- Fontes Futuristas: Orbitron para títulos, Rajdhani para textos -->
+    <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@500;700;900&family=Rajdhani:wght@500;600;700&display=swap" rel="stylesheet">
+    <!-- Biblioteca QRCode -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+    <style>
+        :root {
+            --cyan: #00f3ff;
+            --purple: #b026ff;
+            --bg-dark: #05050a;
+            --glass: rgba(10, 15, 30, 0.6);
+            --glass-border: rgba(0, 243, 255, 0.2);
+        }
 
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        body {
+            font-family: 'Rajdhani', sans-serif;
+            background-color: var(--bg-dark);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 1.5rem;
+            overflow-x: hidden;
+            color: #fff;
+            position: relative;
+        }
+
+        /* Fundo Animado Futurista (Mesh Gradient) */
+        .ambient-bg {
+            position: fixed;
+            top: 0; left: 0; width: 100vw; height: 100vh;
+            z-index: -1;
+            background: 
+                radial-gradient(circle at 15% 50%, rgba(176, 38, 255, 0.15) 0%, transparent 40%),
+                radial-gradient(circle at 85% 30%, rgba(0, 243, 255, 0.15) 0%, transparent 40%),
+                radial-gradient(circle at 50% 100%, rgba(0, 243, 255, 0.1) 0%, transparent 50%);
+            animation: bg-pulse 8s infinite alternate;
+        }
+        @keyframes bg-pulse {
+            0% { transform: scale(1); opacity: 0.8; }
+            100% { transform: scale(1.1); opacity: 1; }
+        }
+
+        /* Card Principal (Glassmorphism Avançado) */
+        .card {
+            max-width: 520px;
+            width: 100%;
+            background: var(--glass);
+            backdrop-filter: blur(24px);
+            -webkit-backdrop-filter: blur(24px);
+            border-radius: 24px;
+            padding: 2rem;
+            position: relative;
+            box-shadow: 0 20px 50px rgba(0, 0, 0, 0.5), inset 0 0 0 1px rgba(255,255,255,0.05);
+            z-index: 1;
+        }
+
+        /* Borda com gradiente animado (usando pseudo-elemento) */
+        .card::before {
+            content: "";
+            position: absolute;
+            inset: -2px;
+            border-radius: 26px;
+            background: linear-gradient(45deg, var(--cyan), transparent 40%, transparent 60%, var(--purple));
+            z-index: -1;
+            animation: border-glow 4s linear infinite;
+            opacity: 0.5;
+        }
+        @keyframes border-glow {
+            0% { filter: hue-rotate(0deg); }
+            100% { filter: hue-rotate(360deg); }
+        }
+
+        .header {
+            text-align: center;
+            margin-bottom: 2rem;
+        }
+
+        .header h1 {
+            font-family: 'Orbitron', sans-serif;
+            font-size: 1.6rem;
+            font-weight: 900;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            background: linear-gradient(90deg, var(--cyan), var(--purple));
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+            text-shadow: 0 0 20px rgba(0, 243, 255, 0.3);
+        }
+
+        .header p {
+            font-size: 0.85rem;
+            color: #8b9bb4;
+            margin-top: 0.5rem;
+            letter-spacing: 1px;
+        }
+
+        label {
+            display: block;
+            font-family: 'Orbitron', sans-serif;
+            font-size: 0.65rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            color: var(--cyan);
+            margin-bottom: 0.6rem;
+        }
+
+        /* Inputs Sci-Fi */
+        .input-group { margin-bottom: 1.5rem; }
+
+        input[type="text"] {
+            width: 100%;
+            padding: 1rem 1.2rem;
+            background: rgba(0, 0, 0, 0.5);
+            border: 1px solid rgba(0, 243, 255, 0.3);
+            border-radius: 12px;
+            font-family: 'Rajdhani', sans-serif;
+            font-size: 1rem;
+            font-weight: 600;
+            color: #fff;
+            outline: none;
+            transition: all 0.3s;
+            box-shadow: inset 0 0 10px rgba(0,0,0,0.5);
+        }
+
+        input[type="text"]:focus {
+            border-color: var(--cyan);
+            box-shadow: 0 0 15px rgba(0, 243, 255, 0.2), inset 0 0 10px rgba(0,0,0,0.5);
+        }
+
+        /* Grid de Cores */
+        .options-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 1rem;
+            margin-bottom: 1.5rem;
+        }
+
+        .color-picker {
+            background: rgba(0, 0, 0, 0.4);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 12px;
+            padding: 0.8rem 1rem;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            transition: 0.3s;
+        }
+
+        .color-picker:hover {
+            border-color: rgba(176, 38, 255, 0.5);
+        }
+
+        .color-picker span {
+            font-family: 'Orbitron', sans-serif;
+            font-size: 0.65rem;
+            font-weight: 700;
+            color: #8b9bb4;
+        }
+
+        input[type="color"] {
+            width: 32px;
+            height: 32px;
+            border: none;
+            background: transparent;
+            cursor: pointer;
+            padding: 0;
+            border-radius: 50%;
+            -webkit-appearance: none;
+        }
+        input[type="color"]::-webkit-color-swatch-wrapper { padding: 0; }
+        input[type="color"]::-webkit-color-swatch { border: 2px solid rgba(255,255,255,0.2); border-radius: 50%; }
+
+        /* Upload de Logo (Estilo Terminal) */
+        .upload-group {
+            display: flex;
+            align-items: center;
+            gap: 0.8rem;
+            margin-bottom: 1.5rem;
+            background: rgba(0, 0, 0, 0.3);
+            border: 1px dashed rgba(0, 243, 255, 0.4);
+            border-radius: 12px;
+            padding: 0.8rem 1.2rem;
+            cursor: pointer;
+            transition: all 0.3s;
+            font-family: 'Orbitron', sans-serif;
+            font-size: 0.65rem;
+            color: #8b9bb4;
+        }
+        .upload-group:hover { 
+            border-color: var(--cyan); 
+            background: rgba(0, 243, 255, 0.05);
+        }
+        .upload-group input[type="file"] { display: none; }
+        .upload-group span { flex: 1; }
+        .upload-group i { color: var(--cyan); font-size: 1.1rem; }
+
+        /* Botões Holográficos */
+        button {
+            width: 100%;
+            padding: 1rem;
+            font-family: 'Orbitron', sans-serif;
+            font-weight: 700;
+            font-size: 0.85rem;
+            letter-spacing: 2px;
+            text-transform: uppercase;
+            border: none;
+            border-radius: 12px;
+            cursor: pointer;
+            transition: all 0.3s cubic-bezier(0.2, 0.9, 0.4, 1.1);
+            margin-bottom: 0.8rem;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .btn-primary {
+            background: linear-gradient(90deg, #0055ff, var(--purple));
+            color: white;
+            box-shadow: 0 0 20px rgba(176, 38, 255, 0.3);
+        }
+
+        /* Efeito Sweep (Brilho passando) */
+        .btn-primary::before {
+            content: '';
+            position: absolute;
+            top: 0; left: -100%;
+            width: 100%; height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255,255,255,0.3), transparent);
+            transition: 0.5s;
+        }
+        
+        .btn-primary:hover::before { left: 100%; }
+        
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 0 30px rgba(176, 38, 255, 0.6);
+        }
+
+        .btn-secondary {
+            background: rgba(255, 255, 255, 0.05);
+            color: var(--cyan);
+            border: 1px solid var(--cyan);
+            box-shadow: inset 0 0 10px rgba(0, 243, 255, 0.1);
+        }
+
+        .btn-secondary:hover {
+            background: rgba(0, 243, 255, 0.1);
+            box-shadow: 0 0 20px rgba(0, 243, 255, 0.3);
+        }
+
+        button:active { transform: scale(0.97); }
+
+        /* Scanner Area (Onde o QR aparece) */
+        .qr-area {
+            background: #fff;
+            border-radius: 16px;
+            padding: 1.5rem;
+            display: none;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            margin: 1.5rem 0;
+            position: relative;
+            /* Efeito de cantos de scanner */
+            clip-path: polygon(
+                20px 0, 100% 0, 100% calc(100% - 20px), calc(100% - 20px) 100%, 
+                0 100%, 0 20px
+            );
+            box-shadow: 0 0 30px rgba(0, 243, 255, 0.2);
+        }
+        
+        .qr-area.active { display: flex; animation: scanner-reveal 0.4s ease-out; }
+
+        @keyframes scanner-reveal {
+            from { opacity: 0; transform: scale(0.95); filter: brightness(2); }
+            to { opacity: 1; transform: scale(1); filter: brightness(1); }
+        }
+
+        #qrPreview {
+            max-width: 100%;
+            height: auto;
+            border-radius: 8px;
+        }
+
+        /* Toast de Notificação */
+        .toast {
+            position: fixed;
+            bottom: 30px;
+            left: 50%;
+            transform: translateX(-50%) translateY(30px);
+            background: rgba(10, 15, 30, 0.9);
+            backdrop-filter: blur(10px);
+            padding: 0.9rem 2rem;
+            border-radius: 8px;
+            color: var(--cyan);
+            font-family: 'Orbitron', sans-serif;
+            font-size: 0.75rem;
+            font-weight: 700;
+            letter-spacing: 1px;
+            border: 1px solid var(--cyan);
+            box-shadow: 0 0 20px rgba(0, 243, 255, 0.3);
+            opacity: 0;
+            transition: 0.4s cubic-bezier(0.2, 0.9, 0.4, 1.1);
+            pointer-events: none;
+            z-index: 1000;
+            text-align: center;
+        }
+        .toast.error { 
+            border-color: #ff003c; 
+            color: #ff003c;
+            box-shadow: 0 0 20px rgba(255, 0, 60, 0.3);
+        }
+        .toast.show { 
+            opacity: 1; 
+            transform: translateX(-50%) translateY(0); 
+        }
+
+        /* Rodapé */
+        .footer {
+            font-family: 'Orbitron', sans-serif;
+            font-size: 0.6rem;
+            text-align: center;
+            color: #4a5a75;
+            margin-top: 1.5rem;
+            display: flex;
+            justify-content: space-between;
+            letter-spacing: 1px;
+            border-top: 1px solid rgba(255,255,255,0.05);
+            padding-top: 1rem;
+        }
+
+        @media (max-width: 480px) {
+            .card { padding: 1.5rem; }
+            .options-grid { grid-template-columns: 1fr; }
+            .footer { flex-direction: column; gap: 0.5rem; }
+        }
+    </style>
+</head>
+<body>
+
+<!-- Fundo Animado -->
+<div class="ambient-bg"></div>
+
+<div class="card">
+    <div class="header">
+        <h1>Nexus QR</h1>
+        <p>Protocolo de Geração de Imagem</p>
+    </div>
+
+    <div class="input-group">
+        <label>🔗 Input de Dados</label>
+        <input type="text" id="urlInput" placeholder="https://seusite.com ou Texto" maxlength="1200" autocomplete="off">
+    </div>
+
+    <div class="options-grid">
+        <div class="color-picker">
+            <span>MATRIZ</span>
+            <input type="color" id="qrColor" value="#000000">
+        </div>
+        <div class="color-picker">
+            <span>FUNDO</span>
+            <input type="color" id="bgColor" value="#ffffff">
+        </div>
+    </div>
+
+    <label class="upload-group" for="logoInput">
+        <input type="file" id="logoInput" accept="image/png, image/jpeg">
+        <span id="logoLabel">Inserir Logotipo Central</span>
+        <i>⚡</i>
+    </label>
+
+    <button class="btn-primary" id="generateBtn">
+        Iniciar Geração
+    </button>
+    
+    <button class="btn-secondary" id="downloadBtn" style="display: none;">
+        Download do Arquivo
+    </button>
+
+    <div class="qr-area" id="qrArea">
+        <img id="qrPreview" alt="QR Code Gerado">
+    </div>
+
+    <div class="footer">
+        <span>SYS.ERROR.CORRECTION: H</span>
+        <span>SYS.RESOLUTION: HIGH</span>
+    </div>
+</div>
+
+<div id="toastMsg" class="toast">Status: Operação Concluída</div>
+
+<script>
+    (function() {
+        const urlInput = document.getElementById('urlInput');
+        const generateBtn = document.getElementById('generateBtn');
+        const downloadBtn = document.getElementById('downloadBtn');
+        const qrArea = document.getElementById('qrArea');
+        const qrPreview = document.getElementById('qrPreview');
+        const qrColorPicker = document.getElementById('qrColor');
+        const bgColorPicker = document.getElementById('bgColor');
+        const logoInput = document.getElementById('logoInput');
+        const logoLabel = document.getElementById('logoLabel');
+
+        let currentLogoDataUrl = null;
+        let finalImageDataUrl = null;
+
+        let toastTimeout;
+        function showToast(message, isError = false) {
+            const toast = document.getElementById('toastMsg');
+            toast.textContent = message;
+            toast.className = 'toast show' + (isError ? ' error' : '');
+            if (toastTimeout) clearTimeout(toastTimeout);
+            toastTimeout = setTimeout(() => {
+                toast.classList.remove('show');
+            }, 3000);
+        }
+
+        logoInput.addEventListener('change', function(e) {
+            const file = e.target.files[0];
+            if (!file) return;
+
+            if (file.size > 500 * 1024) {
+                showToast('ERRO: Arquivo excede 500KB', true);
+                logoInput.value = '';
+                logoLabel.textContent = 'Inserir Logotipo Central';
+                currentLogoDataUrl = null;
+                return;
+            }
+
+            const reader = new FileReader();
+            reader.onload = function(event) {
+                currentLogoDataUrl = event.target.result;
+                logoLabel.textContent = 'LOGOTIPO CARREGADO';
+                showToast('LOGOTIPO ADICIONADO');
+            };
+            reader.readAsDataURL(file);
+        });
+
+        function generateQR() {
+            const text = urlInput.value.trim();
+            
+            if (!text) {
+                showToast('ERRO: Nenhum dado inserido', true);
+                return;
+            }
+
+            if (qrColorPicker.value.toLowerCase() === bgColorPicker.value.toLowerCase()) {
+                showToast('ERRO: Cores idênticas detectadas', true);
+                return;
+            }
+
+            const tempContainer = document.createElement('div');
+            tempContainer.style.display = 'none';
+            document.body.appendChild(tempContainer);
+
+            try {
+                new QRCode(tempContainer, {
+                    text: text,
+                    width: 600,
+                    height: 600,
+                    colorDark: qrColorPicker.value,
+                    colorLight: bgColorPicker.value,
+                    correctLevel: QRCode.CorrectLevel.H
+                });
+
+                setTimeout(() => {
+                    const canvas = tempContainer.querySelector('canvas');
+                    
+                    if (currentLogoDataUrl) {
+                        const ctx = canvas.getContext('2d');
+                        const img = new Image();
+                        img.onload = function() {
+                            const logoSize = canvas.width * 0.22;
+                            const x = (canvas.width - logoSize) / 2;
+                            const y = (canvas.height - logoSize) / 2;
+                            
+                            ctx.fillStyle = bgColorPicker.value;
+                            ctx.beginPath();
+                            ctx.roundRect(x - 10, y - 10, logoSize + 20, logoSize + 20, 15);
+                            ctx.fill();
+
+                            ctx.drawImage(img, x, y, logoSize, logoSize);
+                            finalizeGeneration(canvas);
+                            document.body.removeChild(tempContainer);
+                        };
+                        img.src = currentLogoDataUrl;
+                    } else {
+                        finalizeGeneration(canvas);
+                        document.body.removeChild(tempContainer);
+                    }
+                }, 50);
+
+            } catch (err) {
+                console.error(err);
+                showToast('ERRO CRÍTICO NA MATRIZ', true);
+                document.body.removeChild(tempContainer);
+            }
+        }
+
+        function finalizeGeneration(canvas) {
+            try {
+                finalImageDataUrl = canvas.toDataURL('image/png');
+                qrPreview.src = finalImageDataUrl;
+                
+                qrArea.classList.add('active');
+                downloadBtn.style.display = 'flex';
+                
+                showToast('GERAÇÃO CONCLUÍDA');
+                qrArea.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+            } catch (e) {
+                showToast('ERRO DE SEGURANÇA', true);
+            }
+        }
+
+        function downloadQR() {
+            if (!finalImageDataUrl) return;
+
+            try {
+                const byteString = atob(finalImageDataUrl.split(',')[1]);
+                const mimeString = finalImageDataUrl.split(',')[0].split(':')[1].split(';')[0];
+                const ab = new ArrayBuffer(byteString.length);
+                const ia = new Uint8Array(ab);
+                for (let i = 0; i < byteString.length; i++) {
+                    ia[i] = byteString.charCodeAt(i);
+                }
+                const blob = new Blob([ab], { type: mimeString });
+                const url = window.URL.createObjectURL(blob);
+
+                const link = document.createElement('a');
+                link.href = url;
+                link.download = `nexus_qr_${Date.now()}.png`;
+                document.body.appendChild(link);
+                link.click();
+                document.body.removeChild(link);
+                window.URL.revokeObjectURL(url);
+
+                showToast('DOWNLOAD INICIADO');
+            } catch (err) {
+                showToast('FALHA NO DOWNLOAD', true);
+            }
+        }
+
+        urlInput.addEventListener('keypress', (e) => { if (e.key === 'Enter') generateQR(); });
+        generateBtn.addEventListener('click', generateQR);
+        downloadBtn.addEventListener('click', downloadQR);
+    })();
+</script>
+</body>
+</html>
